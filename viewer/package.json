@@ -1,0 +1,18 @@
+{
+  "name": "hyzeer-lidar-viewer",
+  "version": "0.1.0",
+  "private": true,
+  "description": "three.js viewer for hyzeer-lidar data.json",
+  "scripts": {
+    "dev": "esbuild src/main.js --bundle --format=iife --target=es2020 --sourcemap --outfile=public/app.js --servedir=public --serve=5173",
+    "build": "esbuild src/main.js --bundle --minify --format=iife --target=es2020 --outfile=public/app.js",
+    "build:site": "esbuild src/showcase.js --bundle --minify --format=iife --target=es2020 --outfile=../site/app.js",
+    "dev:site": "esbuild src/showcase.js --bundle --format=iife --target=es2020 --sourcemap --outfile=../site/app.js --servedir=../site --serve=5174"
+  },
+  "dependencies": {
+    "three": "0.160.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.0"
+  }
+}

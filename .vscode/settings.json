@@ -1,0 +1,8 @@
+{
+  "python.defaultInterpreterPath": "${workspaceFolder}/pipeline/.venv/bin/python",
+  "python.testing.pytestEnabled": true,
+  "python.testing.cwd": "${workspaceFolder}/pipeline",
+  "python.testing.pytestArgs": ["tests", "-q"],
+  "files.exclude": { "**/__pycache__": true, "**/.pytest_cache": true },
+  "search.exclude": { "viewer/public/app.js": true, "viewer/node_modules": true, "**/*.laz": true }
+}

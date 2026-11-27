@@ -1,0 +1,344 @@
+{
+    "id": "01a1fdd0-d1c1-78ef-b929-3bdbb85cf94b",
+    "name": "DiscGolfPark Vogel",
+    "description": null,
+    "locality": "Bohinj",
+    "countryCode": "SI",
+    "location": {
+        "lat": 46.263153,
+        "lng": 13.83897
+    },
+    "status": "active",
+    "currentVersion": 3,
+    "lastChangedAt": "2026-11-22T14:27:03.968031+00:00",
+    "createdAt": "2026-11-21T11:14:43.266312+00:00",
+    "tees": [
+        {
+            "id": "01a1fdd0-d1c1-7b7d-b3c1-7ac0a992435e",
+            "name": "1",
+            "location": {
+                "lat": 46.262212311399345,
+                "lng": 13.837925344705582
+            },
+            "note": null,
+            "status": "active",
+            "replacedById": null
+        },
+        {
+            "id": "01a1fdd0-d1c1-7111-9170-220cebc8a4f6",
+            "name": "2",
+            "location": {
+                "lat": 46.260944835171564,
+                "lng": 13.838066160678865
+            },
+            "note": null,
+            "status": "active",
+            "replacedById": null
+        },
+        {
+            "id": "01a1fdd0-d1c1-77b8-a71a-439af590d20c",
+            "name": "3",
+            "location": {
+                "lat": 46.260253121254095,
+                "lng": 13.839187317327344
+            },
+            "note": null,
+            "status": "active",
+            "replacedById": null
+        },
+        {
+            "id": "01a1fdd0-d1c1-7200-8364-59509da1ba03",
+            "name": "4",
+            "location": {
+                "lat": 46.25987266883437,
+                "lng": 13.838896820067058
+            },
+            "note": null,
+            "status": "active",
+            "replacedById": null
+        },
+        {
+            "id": "01a1fdd0-d1c1-79f3-8bc3-587d2b6cc89d",
+            "name": "5",
+            "location": {
+                "lat": 46.25920783719473,
+                "lng": 13.839708530440134
+            },
+            "note": null,
+            "status": "active",
+            "replacedById": null
+        },
+        {
+            "id": "01a1fdd0-d1c1-76bd-af1a-51671dba5eb3",
+            "name": "6",
+            "location": {
+                "lat": 46.25852479891991,
+                "lng": 13.840505615778468
+            },
+            "note": null,
+            "status": "active",
+            "replacedById": null
+        },
+        {
+            "id": "01a1fdd0-d1c1-7b2a-a1b5-c46e2a8a27d9",
+            "name": "7",
+            "location": {
+                "lat": 46.258963337307286,
+                "lng": 13.841058564057832
+            },
+            "note": null,
+            "status": "active",
+            "replacedById": null
+        },
+        {
+            "id": "01a1fdd0-d1c1-75d4-a6ae-b1da0c66a6c3",
+            "name": "8",
+            "location": {
+                "lat": 46.259811443483045,
+                "lng": 13.840618780335355
+            },
+            "note": null,
+            "status": "active",
+            "replacedById": null
+        },
+        {
+            "id": "01a1fdd0-d1c1-78dd-93ab-6670740ce527",
+            "name": "9",
+            "location": {
+                "lat": 46.25987176992338,
+                "lng": 13.839509262732241
+            },
+            "note": null,
+            "status": "active",
+            "replacedById": null
+        }
+    ],
+    "baskets": [
+        {
+            "id": "01a1fdd0-d1c1-7f08-b1df-55d1160c8388",
+            "name": "1",
+            "location": {
+                "lat": 46.262042636324345,
+                "lng": 13.83762761950493
+            },
+            "note": null,
+            "status": "active",
+            "replacedById": null
+        },
+        {
+            "id": "01a1fdd0-d1c1-7188-a69a-2546dd66bd15",
+            "name": "2",
+            "location": {
+                "lat": 46.26051368259232,
+                "lng": 13.838763535022737
+            },
+            "note": null,
+            "status": "active",
+            "replacedById": null
+        },
+        {
+            "id": "01a1fdd0-d1c1-7143-833a-b9b62d82a5b1",
+            "name": "3",
+            "location": {
+                "lat": 46.25981540190884,
+                "lng": 13.83929191899911
+            },
+            "note": null,
+            "status": "active",
+            "replacedById": null
+        },
+        {
+            "id": "01a1fdd0-d1c1-7732-b8ac-5b25a8d2307a",
+            "name": "4",
+            "location": {
+                "lat": 46.2594183715374,
+                "lng": 13.839307500434053
+            },
+            "note": null,
+            "status": "active",
+            "replacedById": null
+        },
+        {
+            "id": "01a1fdd0-d1c1-7dbd-b3bb-b19c805be5d1",
+            "name": "5",
+            "location": {
+                "lat": 46.259009720095364,
+                "lng": 13.840379576033788
+            },
+            "note": null,
+            "status": "active",
+            "replacedById": null
+        },
+        {
+            "id": "01a1fdd0-d1c1-70f0-969e-a4177dc75a1f",
+            "name": "6",
+            "location": {
+                "lat": 46.25844324123978,
+                "lng": 13.841148036756243
+            },
+            "note": null,
+            "status": "active",
+            "replacedById": null
+        },
+        {
+            "id": "01a1fdd0-d1c1-7a89-9ab9-63ce4a57da98",
+            "name": "7",
+            "location": {
+                "lat": 46.25969493429301,
+                "lng": 13.840598160389163
+            },
+            "note": null,
+            "status": "active",
+            "replacedById": null
+        },
+        {
+            "id": "01a1fdd0-d1c1-7e39-9e39-adb78b9468f3",
+            "name": "8",
+            "location": {
+                "lat": 46.260140019836705,
+                "lng": 13.840021506730102
+            },
+            "note": null,
+            "status": "active",
+            "replacedById": null
+        },
+        {
+            "id": "01a1fdd0-d1c1-71f0-b642-5b2895929050",
+            "name": "9",
+            "location": {
+                "lat": 46.26096158361032,
+                "lng": 13.84056041571082
+            },
+            "note": null,
+            "status": "active",
+            "replacedById": null
+        }
+    ],
+    "holes": [
+        {
+            "id": "01a1fdd0-d1c1-72a2-b0b7-d5a49deb2294",
+            "teeId": "01a1fdd0-d1c1-7b7d-b3c1-7ac0a992435e",
+            "basketId": "01a1fdd0-d1c1-7f08-b1df-55d1160c8388",
+            "par": 3,
+            "distanceM": 30,
+            "distanceIsManual": false,
+            "note": null,
+            "status": "active",
+            "name": null
+        },
+        {
+            "id": "01a1fdd0-d1c1-74a9-b3d3-e234ff52b8c0",
+            "teeId": "01a1fdd0-d1c1-7111-9170-220cebc8a4f6",
+            "basketId": "01a1fdd0-d1c1-7188-a69a-2546dd66bd15",
+            "par": 3,
+            "distanceM": 72,
+            "distanceIsManual": false,
+            "note": null,
+            "status": "active",
+            "name": null
+        },
+        {
+            "id": "01a1fdd0-d1c1-7e7f-b883-f13ae39f1931",
+            "teeId": "01a1fdd0-d1c1-77b8-a71a-439af590d20c",
+            "basketId": "01a1fdd0-d1c1-7143-833a-b9b62d82a5b1",
+            "par": 3,
+            "distanceM": 49,
+            "distanceIsManual": false,
+            "note": null,
+            "status": "active",
+            "name": null
+        },
+        {
+            "id": "01a1fdd0-d1c1-782b-b8a9-e6298577e9be",
+            "teeId": "01a1fdd0-d1c1-7200-8364-59509da1ba03",
+            "basketId": "01a1fdd0-d1c1-7732-b8ac-5b25a8d2307a",
+            "par": 3,
+            "distanceM": 60,
+            "distanceIsManual": false,
+            "note": null,
+            "status": "active",
+            "name": null
+        },
+        {
+            "id": "01a1fdd0-d1c1-7342-8fc8-455788e29ffb",
+            "teeId": "01a1fdd0-d1c1-79f3-8bc3-587d2b6cc89d",
+            "basketId": "01a1fdd0-d1c1-7dbd-b3bb-b19c805be5d1",
+            "par": 3,
+            "distanceM": 56,
+            "distanceIsManual": false,
+            "note": null,
+            "status": "active",
+            "name": null
+        },
+        {
+            "id": "01a1fdd0-d1c1-7206-af87-dfbc4e6a03b5",
+            "teeId": "01a1fdd0-d1c1-76bd-af1a-51671dba5eb3",
+            "basketId": "01a1fdd0-d1c1-70f0-969e-a4177dc75a1f",
+            "par": 3,
+            "distanceM": 50,
+            "distanceIsManual": false,
+            "note": null,
+            "status": "active",
+            "name": null
+        },
+        {
+            "id": "01a1fdd0-d1c1-7290-8e8d-7a592eecc22c",
+            "teeId": "01a1fdd0-d1c1-7b2a-a1b5-c46e2a8a27d9",
+            "basketId": "01a1fdd0-d1c1-7a89-9ab9-63ce4a57da98",
+            "par": 3,
+            "distanceM": 89,
+            "distanceIsManual": false,
+            "note": null,
+            "status": "active",
+            "name": null
+        },
+        {
+            "id": "01a1fdd0-d1c1-7b3f-8496-d19117db7882",
+            "teeId": "01a1fdd0-d1c1-75d4-a6ae-b1da0c66a6c3",
+            "basketId": "01a1fdd0-d1c1-7e39-9e39-adb78b9468f3",
+            "par": 3,
+            "distanceM": 59,
+            "distanceIsManual": false,
+            "note": null,
+            "status": "active",
+            "name": null
+        },
+        {
+            "id": "01a1fdd0-d1c1-7364-91ab-636c6971c4dc",
+            "teeId": "01a1fdd0-d1c1-78dd-93ab-6670740ce527",
+            "basketId": "01a1fdd0-d1c1-71f0-b642-5b2895929050",
+            "par": 4,
+            "distanceM": 146,
+            "distanceIsManual": false,
+            "note": null,
+            "status": "active",
+            "name": null
+        }
+    ],
+    "layouts": [
+        {
+            "id": "01a1fdd0-d1c1-7d9e-9be6-f3bf8d957037",
+            "name": "Main",
+            "isPrimary": true,
+            "status": "active",
+            "holeIds": [
+                "01a1fdd0-d1c1-72a2-b0b7-d5a49deb2294",
+                "01a1fdd0-d1c1-74a9-b3d3-e234ff52b8c0",
+                "01a1fdd0-d1c1-7e7f-b883-f13ae39f1931",
+                "01a1fdd0-d1c1-782b-b8a9-e6298577e9be",
+                "01a1fdd0-d1c1-7342-8fc8-455788e29ffb",
+                "01a1fdd0-d1c1-7206-af87-dfbc4e6a03b5",
+                "01a1fdd0-d1c1-7290-8e8d-7a592eecc22c",
+                "01a1fdd0-d1c1-7b3f-8496-d19117db7882",
+                "01a1fdd0-d1c1-7364-91ab-636c6971c4dc"
+            ]
+        }
+    ],
+    "metadata": {
+        "website": "https://vogel.si/en/disc-golf-vogel/"
+    },
+    "images": [],
+    "flightLines": [],
+    "mandos": [],
+    "obAreas": []
+}

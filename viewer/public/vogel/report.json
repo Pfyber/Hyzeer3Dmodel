@@ -1,0 +1,47 @@
+{
+  "course": "DiscGolfPark Vogel",
+  "frame": {
+    "crs": "EPSG:32633",
+    "W": 390,
+    "H": 550
+  },
+  "inputs": {
+    "pointclouds": [
+      "../vogel dg lidar\\GKOT_410_124.laz",
+      "../vogel dg lidar\\GKOT_410_125.laz"
+    ],
+    "dtm": [
+      "../vogel dg lidar\\DMR_410_124.laz",
+      "../vogel dg lidar\\DMR_410_125.laz"
+    ],
+    "ortho": [
+      "../vogel dg lidar\\POF_410_124.tif",
+      "../vogel dg lidar\\POF_410_125.tif"
+    ]
+  },
+  "counts": {
+    "trees": 1116,
+    "bushes": 1122,
+    "buildings": 16,
+    "water": 0,
+    "bridges": 0
+  },
+  "stats": {
+    "class_counts": {
+      "1": 15136,
+      "2": 3579614,
+      "3": 1624984,
+      "4": 2197107,
+      "5": 988709,
+      "6": 40690,
+      "7": 2457,
+      "18": 80
+    },
+    "ground_coverage": 1.0,
+    "ground_min": 1476.42,
+    "ground_max": 1569.96,
+    "chm_max": 25.4
+  },
+  "warnings": [],
+  "seconds": 20.4
+}

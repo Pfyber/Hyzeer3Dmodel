@@ -1,0 +1,23 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Build Stožice (needs data/ in pipeline/)",
+      "type": "debugpy", "request": "launch", "module": "hyzeer_lidar",
+      "cwd": "${workspaceFolder}/pipeline",
+      "args": ["build", "--course", "../sample/stozice-course.json",
+               "-p", "data/GKOT_463_105*.laz", "-d", "data/DMR_463_105*.laz", "-o", "data/POF_463_105.tif",
+               "--attribution", "Terrain, trees, aerial photo: GURS, CLSS 2023–2025 (CC BY 4.0). Course: Hyzeer.",
+               "--out", "../viewer/public", "-v"]
+    },
+    {
+      "name": "Inspect files in pipeline/data",
+      "type": "debugpy", "request": "launch", "module": "hyzeer_lidar",
+      "cwd": "${workspaceFolder}/pipeline", "args": ["info", "data/*"]
+    },
+    {
+      "name": "Tests", "type": "debugpy", "request": "launch", "module": "pytest",
+      "cwd": "${workspaceFolder}/pipeline", "args": ["-q", "tests"]
+    }
+  ]
+}

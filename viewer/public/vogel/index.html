@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hyzeer course in 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a caddie's flyover — confident, outdoorsy, calm
+   IDEA: the TV golf hole flyover, for a disc golf park
+   PICTURE: the LiDAR terrain itself, full screen, trees and baskets standing on it
+   COLOUR and TYPE: aerial photo greens, disc yellow #f2c230, dark glass panels; Barlow Condensed + Inter
+   LAYOUT: scene fills the window, hole list left, hole card bottom, view toggles top right */
+:root{color-scheme:light dark;--glass:rgba(16,22,18,.82);--ink:#eef3ec;--mute:#a9b8ab;--acc:#f2c230;--line:rgba(255,255,255,.14)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#0f1410;color:var(--ink);font:14px/1.45 Inter,system-ui,sans-serif;overflow:hidden}
+#scene{position:fixed;inset:0}
+canvas{display:block;touch-action:none}
+.panel{position:fixed;background:var(--glass);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:12px}
+#side{left:12px;top:12px;bottom:12px;width:236px;display:flex;flex-direction:column;padding:14px 12px 10px}
+h1{font:700 26px/1.05 "Barlow Condensed","Arial Narrow",sans-serif;margin:0 0 3px}
+.sub{color:var(--mute);font-size:13px;margin:0 0 12px}
+#holes{overflow-y:auto;display:grid;gap:3px;padding-right:4px;flex:1;align-content:start}
+button{font:600 13px Inter,sans-serif;color:var(--ink);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:8px;min-height:38px;padding:0 11px;cursor:pointer}
+button:hover{background:rgba(255,255,255,.12)}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.hole{display:grid;grid-template-columns:34px 1fr auto;align-items:center;text-align:left;gap:6px;font-weight:500}
+.hole b{font:700 19px "Barlow Condensed",sans-serif;color:var(--acc)}
+.hole span:last-child{color:var(--mute);font-size:12px}
+.hole[aria-pressed=true]{background:rgba(242,194,48,.18);border-color:var(--acc)}
+#overview{margin:0 0 8px;width:100%}
+.attr{font-size:11px;color:var(--mute);margin:8px 0 0}
+#tools{right:12px;top:12px;padding:10px 12px;display:grid;gap:8px;width:272px;max-height:calc(100vh - 24px);overflow-y:auto;scrollbar-color:rgba(255,255,255,.25) transparent}
+#tools label{display:flex;align-items:center;gap:8px;font-size:13px;min-height:26px}
+#tools label.off{opacity:.4}
+#tools input[type=checkbox]{width:17px;height:17px;accent-color:var(--acc);margin:0}
+#tools input[type=range]{width:100%;accent-color:var(--acc);margin:0}
+#tools .f{display:grid;gap:3px}#tools .f>span:first-child{color:var(--mute);font-size:12px}
+#tools .f.clr{grid-template-columns:1fr auto;align-items:center}
+#tools select{font:500 13px Inter,sans-serif;color:var(--ink);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:8px;min-height:32px;padding:0 8px;width:100%}
+#tools select option{background:#1b231d;color:var(--ink)}
+#tools input[type=color]{width:42px;height:26px;border:1px solid var(--line);border-radius:6px;background:none;padding:1px;cursor:pointer}
+#tools details{border-top:1px solid var(--line);padding-top:6px}
+#tools summary{cursor:pointer;font:700 15px "Barlow Condensed",sans-serif;letter-spacing:.02em;text-transform:uppercase;color:var(--acc);padding:3px 0;list-style-position:inside}
+#tools .grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;padding:6px 0 4px}
+#tools .wide{grid-column:1/-1}
+#tools .row output{color:var(--ink);font-variant-numeric:tabular-nums}
+#tools .btns{display:grid;grid-template-columns:1fr 1fr;gap:6px;border-top:1px solid var(--line);padding-top:8px}
+#tools .btns button{min-height:34px}
+.hole i{font-style:normal;color:var(--acc);margin-left:4px}
+.seg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px}
+.seg button{min-height:34px;padding:0 6px}.seg button[aria-pressed=true]{background:var(--acc);color:#1b1a10;border-color:transparent}
+.seg button:disabled{opacity:.35;cursor:default}
+.row{display:flex;justify-content:space-between;font-size:13px}.row span{color:var(--mute)}
+#card{left:260px;right:296px;bottom:12px;margin:0 auto;max-width:620px;padding:12px 16px;display:none;grid-template-columns:auto 1fr auto;gap:6px 18px;align-items:center}
+#card.on{display:grid}
+#card .num{font:700 54px/0.9 "Barlow Condensed",sans-serif;color:var(--acc)}
+#card .stats{display:flex;flex-wrap:wrap;gap:4px 18px}
+#card .stat{display:grid}
+#card .stat span{font-size:11px;color:var(--mute)}
+#card .stat b{font:700 22px/1.1 "Barlow Condensed",sans-serif;white-space:nowrap}
+#card .nav{display:flex;gap:6px}
+#labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.lb{position:absolute;transform:translate(-50%,-100%);font:700 13px/1 "Barlow Condensed",sans-serif;padding:3px 6px;border-radius:999px;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.lb.t{background:#fff;color:#17221a}.lb.b{background:var(--acc);color:#17221a}.lb.m{background:#d63b3b;color:#fff;font-size:11px}.lb.dz{background:#2f6fbf;color:#fff;font-size:11px}
+.lb.dim{opacity:.18}.lb.hide{display:none!important}
+#holes{scrollbar-color:rgba(255,255,255,.25) transparent}
+#loading{position:fixed;inset:0;display:grid;place-items:center;font:600 18px "Barlow Condensed",sans-serif;color:var(--mute)}
+#viewBtn{display:none}
+@media(max-width:760px){
+ #side{top:auto;bottom:0;left:0;right:0;width:auto;height:38vh;border-radius:12px 12px 0 0;padding:10px}
+ #viewBtn{display:block;right:12px;top:12px;min-height:44px;padding:0 16px;background:var(--glass)}
+ #tools{width:auto;left:12px;right:12px;top:64px;max-height:calc(62vh - 76px);padding:8px;display:none}
+ #tools.open{display:grid}
+ #card{left:8px;right:8px;bottom:calc(38vh + 8px);grid-template-columns:auto 1fr;padding:10px 12px}
+ #card .nav{grid-column:1/-1}
+ #card .num{font-size:42px}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div id="scene"></div>
+<div id="labels"></div>
+<div id="loading">Loading terrain…</div>
+<aside class="panel" id="side">
+  <h1 id="cname">Stožice</h1>
+  <p class="sub" id="csub"></p>
+  <button id="overview" type="button">Course overview</button>
+  <div id="holes" role="list"></div>
+  <p class="attr" id="attr">3D course from LiDAR. Course data: Hyzeer.</p>
+</aside>
+<button type="button" id="viewBtn" class="panel" aria-expanded="false" aria-controls="tools">View</button>
+<div class="panel" id="tools" aria-label="View settings"></div>
+<div class="panel" id="card" aria-live="polite">
+  <div class="num" id="kNum">1</div>
+  <div class="stats" id="kStats"></div>
+  <div class="nav"><button type="button" id="prev" aria-label="Previous hole">‹ Prev</button><button type="button" id="next" aria-label="Next hole">Next ›</button></div>
+</div>
+
+<script src="../app.js" defer></script>
+</body>
+</html>

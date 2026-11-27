@@ -1,0 +1,15 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    { "label": "pipeline: install", "type": "shell", "options": { "cwd": "${workspaceFolder}/pipeline" },
+      "command": "python -m venv .venv && .venv/bin/pip install -e '.[dev]'",
+      "windows": { "command": "python -m venv .venv; .venv\\Scripts\\pip install -e .[dev]" } },
+    { "label": "pipeline: tests", "type": "shell", "options": { "cwd": "${workspaceFolder}/pipeline" },
+      "command": "python -m pytest -q tests", "group": "test" },
+    { "label": "pipeline: build Stožice", "type": "shell", "options": { "cwd": "${workspaceFolder}/pipeline" },
+      "command": "python -m hyzeer_lidar build --course ../sample/stozice-course.json -p 'data/GKOT_463_105*.laz' -d 'data/DMR_463_105*.laz' -o 'data/POF_463_105.tif' --attribution 'GURS, CLSS 2023–2025 (CC BY 4.0). Course: Hyzeer.' --out ../viewer/public", "group": "build" },
+    { "label": "viewer: install", "type": "shell", "options": { "cwd": "${workspaceFolder}/viewer" }, "command": "npm install" },
+    { "label": "viewer: dev", "type": "shell", "options": { "cwd": "${workspaceFolder}/viewer" }, "command": "npm run dev", "isBackground": true },
+    { "label": "viewer: build", "type": "shell", "options": { "cwd": "${workspaceFolder}/viewer" }, "command": "npm run build", "group": "build" }
+  ]
+}

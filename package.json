@@ -1,0 +1,8 @@
+{
+  "name": "hyzeer-lidar-root",
+  "private": true,
+  "scripts": {
+    "dev": "npm --prefix viewer run dev",
+    "build": "npm --prefix viewer run build"
+  }
+}
