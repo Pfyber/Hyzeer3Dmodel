@@ -181,15 +181,21 @@ function swayMat(amp){const m=new THREE.MeshLambertMaterial({flatShading:true});
   float k=position.y*position.y*ch*${amp.toFixed(4)}*gust;
   mvPosition.x+=(sin(uTime*1.15+ph)*.7+sin(uTime*2.6+ph*1.9)*.3)*k;
   mvPosition.z+=(sin(uTime*.95+ph*1.3)*.5+sin(uTime*2.2+ph*.7)*.2)*k;
-  mvPosition=modelViewMatrix*mvPosition;gl_Position=projectionMatrix*mvPosition;`)};
+  mvPosition=modelViewMatrix*mvPosition;gl_Position=projectionMatrix*mvPosition;vFade=aFade;`).replace('void main() {','attribute float aFade;varying float vFade;\nvoid main() {');
+  sh.fragmentShader=sh.fragmentShader.replace('void main() {',`varying float vFade;
+void main() {
+ if(vFade>.001){float ign=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));if(ign<vFade)discard;}`)};
  m.customProgramCacheKey=()=>'sway'+amp;return m}
+const crownSets=[];   // per crown mesh: its trees + fade attribute (see-through trees along the selected hole)
 {const m=new THREE.Matrix4(),q=new THREE.Quaternion(),s=new THREE.Vector3(),p=new THREE.Vector3(),e=new THREE.Euler(),c=new THREE.Color();
  MODELS.forEach((md,j)=>{const list=trees.filter(t=>t.model===j);if(!list.length)return;
   const im=new THREE.InstancedMesh(md.g,swayMat(md.kind?.014:.026),list.length);im.castShadow=im.receiveShadow=true;
   list.forEach((t,k)=>{const g=hy(t.x,t.z),h=t.h*(.92+rnd(t.i+11)*.16),base=h*(t.kind?.08+rnd(t.i)*.1:.25+rnd(t.i)*.12),ch=h-base,rw=t.kind?Math.min(t.r,.17*t.h+1):t.r;
    const L=t.kind?.1:.24;e.set((rnd(t.i+21)-.5)*L,rnd(t.i)*6.28,(rnd(t.i+22)-.5)*L);q.setFromEuler(e);t.q=q.clone();
    p.set(0,base,0).applyQuaternion(q).add(new THREE.Vector3(t.x,g,t.z));s.set(rw,ch,rw*(.85+rnd(t.i+9)*.3));
-   im.setMatrixAt(k,m.compose(p,q,s));im.setColorAt(k,treeColour(t,c,0));t.base=base;t.ch=ch});
+   im.setMatrixAt(k,m.compose(p,q,s));im.setColorAt(k,treeColour(t,c,0));t.base=base;t.ch=ch;t.cy=g+base+ch*.5;t.rw=rw});
+  const fa=new THREE.InstancedBufferAttribute(new Float32Array(list.length),1);fa.setUsage(THREE.DynamicDrawUsage);md.g.setAttribute('aFade',fa);
+  crownSets.push({list,fa,cur:new Float32Array(list.length),goal:new Float32Array(list.length)});
   im.computeBoundingSphere();scene.add(im)});
  const trunkG=new THREE.CylinderGeometry(.6,1,1,6);trunkG.translate(0,.5,0);
  const trunks=new THREE.InstancedMesh(trunkG,new THREE.MeshLambertMaterial({color:'#5b4331',flatShading:true}),Math.max(1,trees.length));trunks.castShadow=true;trunks.count=trees.length;
@@ -303,7 +309,7 @@ const lineGroup=new THREE.Group();scene.add(lineGroup);
 // its normal to max(uR, distance × uK), where uK = pixels per metre-at-1m (set on resize). Close up = real tube,
 // far away = a constant few pixels, so lines stay readable in the overview.
 const pxK={value:0};
-function lineMaterial(color,opacity,r,px,depthWrite=true){return new THREE.ShaderMaterial({transparent:opacity<1,depthWrite,
+function lineMaterial(color,opacity,r,px,depthWrite=true,depthTest=true){return new THREE.ShaderMaterial({transparent:opacity<1,depthWrite,depthTest,
  uniforms:{uColor:{value:new THREE.Color(color)},uOpacity:{value:opacity},uR:{value:r},uPx:{value:px},uK:pxK},
  vertexShader:`uniform float uR,uPx,uK;void main(){vec3 c=position-normal*uR;vec4 wc=modelMatrix*vec4(c,1.);
   float r=max(uR,distance(wc.xyz,cameraPosition)*uK*uPx);gl_Position=projectionMatrix*viewMatrix*vec4(wc.xyz+normalize(mat3(modelMatrix)*normal)*r,1.);}`,
@@ -311,7 +317,7 @@ function lineMaterial(color,opacity,r,px,depthWrite=true){return new THREE.Shade
   #include <colorspace_fragment>
  }`})}
 const lineMat=lineMaterial('#ffffff',.92,.14,1.5),lineSel=lineMaterial('#f2c230',1,.24,2.6);
-const lineHalo=lineMaterial('#1d2a20',.35,.2,2.6,false),shadowLineMat=lineMaterial('#000000',.3,.1,1.2,false);
+const lineXray=lineMaterial('#f2c230',.4,.24,2.2,false,false),lineHalo=lineMaterial('#1d2a20',.35,.2,2.6,false),shadowLineMat=lineMaterial('#000000',.3,.1,1.2,false);
 const curves=holes.map(curveFor);
 let sel=-1;
 function drawLines(){for(const o of[...lineGroup.children]){lineGroup.remove(o);o.geometry.dispose()}
@@ -319,6 +325,7 @@ function drawLines(){for(const o of[...lineGroup.children]){lineGroup.remove(o);
   // unselected: white line with a faint dark halo behind it so it reads on light grass and paths
   if(!on){const halo=new THREE.Mesh(new THREE.TubeGeometry(c.air,seg,.2,6),lineHalo);halo.renderOrder=-1;lineGroup.add(halo)}
   lineGroup.add(new THREE.Mesh(new THREE.TubeGeometry(c.air,seg,on?.24:.14,8),on?lineSel:lineMat));
+  if(on){const x=new THREE.Mesh(new THREE.TubeGeometry(c.air,seg,.24,8),lineXray);x.renderOrder=10;lineGroup.add(x)}
   if(on)lineGroup.add(new THREE.Mesh(new THREE.TubeGeometry(c.ground,seg,.1,5),shadowLineMat))})}
 
 // ================= diorama walls: grass lip, topsoil, soil strata, base, soft floor shadow =================
@@ -351,6 +358,8 @@ function strip(pts,topF,botF,mat,cTop,cBot){const v=[],uv=[],col=[],idx=[];let k
 
 // ================= life: clouds drifting round the tile, butterflies (per course) =================
 const life=[];
+let fadeLast=0;life.push(t=>{const dt=Math.min(.1,t-fadeLast);fadeLast=t;updateFade();
+ for(const c of crownSets){let ch=false;for(let k=0;k<c.cur.length;k++){const d=c.goal[k]-c.cur[k];if(Math.abs(d)>.002){c.cur[k]+=d*Math.min(1,dt*6);c.fa.array[k]=c.cur[k];ch=true}}if(ch)c.fa.needsUpdate=true}});
 {let top=-1e9,sum=0,cnt=0;for(let x=ibBox.x0;x<=ibBox.x1;x+=8)for(let z=ibBox.z0;z<=ibBox.z1;z+=8)if(inPoly(x,z,IB)){const h=hy(x,z);top=Math.max(top,h);sum+=h;cnt++}
  const mid=sum/Math.max(cnt,1),half=Math.max(SQ.hu,SQ.hv);
  // clouds: merged low-poly puffs, orbiting outside the tile at about tile height
@@ -394,16 +403,34 @@ $('csub').textContent=`${holes.length} holes · par ${par} · ${len.toLocaleStri
 $('attr').textContent=(D.meta&&D.meta.attribution)||'3D course from LiDAR. Course data: Hyzeer.';
 $('holes').innerHTML=holes.map((h,i)=>`<button type="button" class="hole" data-i="${i}" aria-pressed="false" aria-label="Hole ${h.n}, par ${esc(h.par)}, ${esc(h.m)} metres"><b>${h.n}</b><span>Par ${esc(h.par)} · ${esc(h.m)} m</span></button>`).join('');
 const fmt=v=>(v>=0?'+':'−')+Math.abs(v).toFixed(1)+' m';
+// See-through trees: whenever the camera moves, a crown fades if on screen it overlaps the selected hole's flight
+// line AND it is nearer to the camera than that part of the line (so trees behind the line stay solid).
+let fadeKey='',fadePts=null,fadeSel=-2;const fv=new THREE.Vector3();
+function fadeTreesFor(){fadeKey=''}
+function updateFade(){
+ if(sel<0){if(fadeKey!=='off'){fadeKey='off';for(const c of crownSets)c.goal.fill(0)}return}
+ const key=sel+':'+camera.position.toArray().map(v=>v.toFixed(1)).join()+controls.target.toArray().map(v=>v.toFixed(1)).join()+innerWidth+'x'+innerHeight;
+ if(key===fadeKey)return;fadeKey=key;
+ if(fadeSel!==sel){fadeSel=sel;fadePts=curves[sel].air.getPoints(64)}
+ const W=innerWidth/2,H=innerHeight/2,f=H/Math.tan(camera.fov*Math.PI/360),cp=camera.position;
+ const sp=fadePts.map(q=>{fv.copy(q).project(camera);return[fv.x*W,fv.y*H,q.distanceTo(cp),fv.z<1]});
+ for(const c of crownSets)c.list.forEach((t,k)=>{fv.set(t.x,t.cy,t.z);const d=fv.distanceTo(cp);fv.project(camera);
+  let hit=false;if(fv.z<1){const x=fv.x*W,y=fv.y*H,r=Math.max(t.rw,t.ch*.5)*f/d+6;
+   for(let j=0;j<sp.length-1&&!hit;j++){const a=sp[j],b=sp[j+1];if(!a[3]||!b[3])continue;
+    const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy,u=l?clamp(((x-a[0])*dx+(y-a[1])*dy)/l,0,1):0;
+    if(Math.hypot(x-a[0]-dx*u,y-a[1]-dy*u)<r&&d<a[2]+(b[2]-a[2])*u-t.rw*.3)hit=true}}
+  c.goal[k]=hit?.75:0})}
 function selectHole(i){sel=i;drawLines();for(const b of document.querySelectorAll('.hole'))b.setAttribute('aria-pressed',+b.dataset.i===i);
  $('overview').setAttribute('aria-pressed',i<0);
- if(i<0){$('card').classList.remove('on');flyTo(...overviewView());return}
+ if(i<0){$('card').classList.remove('on');fadeTreesFor(-1);flyTo(...overviewView());return}
  const btn=document.querySelector(`.hole[data-i="${i}"]`);btn&&btn.scrollIntoView({block:'nearest'});
  const h=holes[i],mandos=C.mandos.filter(m=>m.holes.includes(h.id));$('kNum').textContent=h.n;
  $('kStats').innerHTML=[['Par',h.par],['Length',h.m+' m'],['Elevation',fmt(h.elev)],['Trees near line',h.trees],...(h.curved?[['Shape','Curved']]:[]),...(mandos.length?[['Mando',mandos.map(m=>m.pass).join(' / ')]]:[])]
   .map(([k,v])=>`<div class="stat"><span>${k}</span><b>${esc(v)}</b></div>`).join('');
  $('card').classList.add('on');
  const t=h.t.p,f=h.ctrl[1],dx=f[0]-t[0],dz=f[1]-t[1],l=Math.hypot(dx,dz)||1,ux=dx/l,uz=dz/l,mid=h.path[Math.round(h.path.length*.62)]||h.b.p,back=22+h.m*.28,up=24+h.m*.12;
- flyTo(new THREE.Vector3(t[0]-ux*back,hy(t[0],t[1])+up,t[1]-uz*back),new THREE.Vector3(mid[0],hy(mid[0],mid[1]),mid[1]))}
+ const camPos=new THREE.Vector3(t[0]-ux*back,hy(t[0],t[1])+up,t[1]-uz*back);fadeTreesFor(i,camPos);
+ flyTo(camPos,new THREE.Vector3(mid[0],hy(mid[0],mid[1]),mid[1]))}
 let tourT=null;
 function stopTour(){clearInterval(tourT);tourT=null;$('tour').textContent='▶ Flyover';$('tour').setAttribute('aria-pressed','false')}
 $('holes').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b){stopTour();selectHole(+b.dataset.i)}});
