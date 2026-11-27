@@ -170,9 +170,22 @@ const trees=D.trees.map(([x,z,h,r,kind,col],i)=>{const k=kind===0||kind===1?kind
 const medLum=(()=>{const l=trees.map(t=>lumOf(t.col)).filter(v=>v>=0).sort((a,b)=>a-b);return l.length?l[l.length>>1]:-1})();
 function treeColour(t,c,salt){const list=t.kind?PAL.c:PAL.b;c.set(list[Math.floor(rnd(t.i*7+salt)*list.length)]);
  const dl=medLum>=0&&t.col>=0?clamp((lumOf(t.col)-medLum)/255*.5,-.07,.07):(rnd(t.i+3)-.5)*.06;return c.offsetHSL(0,0,dl)}
+const grassU={uTime:{value:0}};   // shared wind clock (grass, trees, flags)
+// Crown sway: vertices move by local height² (crown base fixed, top moves most), scaled by crown height so tall
+// trees move more in metres; phase from the tree's position + a slow gust rolling across the course.
+function swayMat(amp){const m=new THREE.MeshLambertMaterial({flatShading:true});
+ m.onBeforeCompile=sh=>{sh.uniforms.uTime=grassU.uTime;sh.vertexShader='uniform float uTime;\n'+sh.vertexShader.replace('#include <project_vertex>',`
+  vec4 mvPosition=instanceMatrix*vec4(transformed,1.0);
+  vec2 tp=instanceMatrix[3].xz;float ch=length(instanceMatrix[1].xyz),ph=dot(tp,vec2(.37,.23));
+  float gust=.55+.45*sin(uTime*.35-tp.x*.012-tp.y*.008);
+  float k=position.y*position.y*ch*${amp.toFixed(4)}*gust;
+  mvPosition.x+=(sin(uTime*1.15+ph)*.7+sin(uTime*2.6+ph*1.9)*.3)*k;
+  mvPosition.z+=(sin(uTime*.95+ph*1.3)*.5+sin(uTime*2.2+ph*.7)*.2)*k;
+  mvPosition=modelViewMatrix*mvPosition;gl_Position=projectionMatrix*mvPosition;`)};
+ m.customProgramCacheKey=()=>'sway'+amp;return m}
 {const m=new THREE.Matrix4(),q=new THREE.Quaternion(),s=new THREE.Vector3(),p=new THREE.Vector3(),e=new THREE.Euler(),c=new THREE.Color();
  MODELS.forEach((md,j)=>{const list=trees.filter(t=>t.model===j);if(!list.length)return;
-  const im=new THREE.InstancedMesh(md.g,new THREE.MeshLambertMaterial({flatShading:true}),list.length);im.castShadow=im.receiveShadow=true;
+  const im=new THREE.InstancedMesh(md.g,swayMat(md.kind?.014:.026),list.length);im.castShadow=im.receiveShadow=true;
   list.forEach((t,k)=>{const g=hy(t.x,t.z),h=t.h*(.92+rnd(t.i+11)*.16),base=h*(t.kind?.08+rnd(t.i)*.1:.25+rnd(t.i)*.12),ch=h-base,rw=t.kind?Math.min(t.r,.17*t.h+1):t.r;
    const L=t.kind?.1:.24;e.set((rnd(t.i+21)-.5)*L,rnd(t.i)*6.28,(rnd(t.i+22)-.5)*L);q.setFromEuler(e);t.q=q.clone();
    p.set(0,base,0).applyQuaternion(q).add(new THREE.Vector3(t.x,g,t.z));s.set(rw,ch,rw*(.85+rnd(t.i+9)*.3));
@@ -195,7 +208,6 @@ function treeColour(t,c,salt){const list=t.kind?PAL.c:PAL.b;c.set(list[Math.floo
 // aerial photo (1 px/m): only green-ish pixels grow grass, tinted with that pixel, so lawns, meadows and fairways
 // get it and paths, roofs, shadows under trees don't. Normals point up so tufts light like the ground they stand on.
 // Wind: a few sines in the vertex shader, phase by world position. No shadow casting (cheap), they do receive.
-const grassU={uTime:{value:0}};
 {const GW=Math.ceil(TW),GH=Math.ceil(TH),cv=document.createElement('canvas');cv.width=GW;cv.height=GH;const c2=cv.getContext('2d',{willReadFrequently:true});
  // allowed area: inside the outline, minus water, buildings, trunks, bushes, tees, baskets
  c2.fillStyle='#000';c2.fillRect(0,0,GW,GH);c2.fillStyle='#fff';c2.beginPath();IB.forEach(([x,z],i)=>i?c2.lineTo(x,z):c2.moveTo(x,z));c2.closePath();c2.fill();
