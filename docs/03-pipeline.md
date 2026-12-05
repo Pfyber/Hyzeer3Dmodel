@@ -30,6 +30,7 @@ Per 1 m cell, one streaming pass:
 | No class 2 (unclassified cloud) | Lowest point per cell → grey opening 15 m → keep cells within 0.5 m. Approximate terrain. |
 | No veg classes but RGB + NIR | NDVI = (NIR − R)/(NIR + R) > 0.12 on non-ground points = vegetation. |
 | No veg classes, no NIR | All class-1 points = vegetation (buildings may become trees). |
+| …and an orthophoto (`--ortho`) | Raised objects that are not green in the photo (excess green (2G−R−B)/(R+G+B) < 0.04, blobs ≥ 40 m²) become buildings (`split_roofs_by_colour`). |
 | Ground covers < 98 % | Filled from neighbours, warning with the %. |
 
 ## 4. Features (`features.py`)

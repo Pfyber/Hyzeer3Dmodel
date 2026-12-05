@@ -130,3 +130,18 @@ def test_tree_fields_and_crown_type(tmp_path):
     rgb = np.zeros((3, 40, 40), np.uint8); rgb[1, :20] = 200                 # top half green, bottom no data
     cols = [it[-1] for it in sample_colours([[5.0, 5.0], [5.0, 35.0]], rgb, 1.0)]
     assert cols == [0x00C800, -1]
+
+
+def test_split_roofs_by_colour():
+    import numpy as np
+    from hyzeer_lidar.features import split_roofs_by_colour
+    from hyzeer_lidar.grids import Grids
+    n = 40
+    chm = np.zeros((n, n)); chm[5:15, 5:15] = 6; chm[25:35, 25:35] = 8      # a house and a tree
+    g = Grids(np.zeros((n, n)), chm, np.zeros((n, n)), np.zeros((n, n), bool), np.full((n, n), np.nan),
+              None, 1.0, veg_from_unclassified=True)
+    rgb = np.zeros((3, n * 2, n * 2), np.uint8); rgb[:] = np.array([60, 90, 50], np.uint8)[:, None, None]
+    rgb[:, 10:30, 10:30] = 120                                                  # grey roof
+    assert split_roofs_by_colour(g, rgb, 0.5, 1.0) >= 60          # edge ring blends with grass
+    assert g.bh[10, 10] == 6 and g.chm[10, 10] == 0
+    assert g.chm[30, 30] == 8 and g.bh[30, 30] == 0

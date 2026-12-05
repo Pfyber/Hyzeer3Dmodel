@@ -132,6 +132,40 @@ def _polys(mask, min_area_m2, cell, eps_m=1.0):
     return out
 
 
+def split_roofs_by_colour(g: Grids, rgb, res: float, cell: float, min_area_m2: float = 40.0,
+                          exg_thr: float = 0.04) -> int:
+    """For clouds without building/vegetation classes: raised objects that are not green in the
+    orthophoto are roofs. Moves them from g.chm to g.bh in place; returns the roof area in m².
+
+    Greenness is the normalised excess green (2G-R-B)/(R+G+B); even shaded crowns stay above ~0.04,
+    grey/brown/red roofs fall below it. Small patches (crown edges, shadows) are dropped by area.
+    """
+    f = max(1, int(round(cell / res)))
+    _, H, W = rgb.shape
+    rows, cols = g.chm.shape
+    a = rgb[:, :min(H, rows * f), :min(W, cols * f)].astype(np.float32)
+    a = a[:, :a.shape[1] // f * f, :a.shape[2] // f * f]
+    a = a.reshape(3, a.shape[1] // f, f, a.shape[2] // f, f).mean((2, 4))
+    r, gg, b = np.zeros((3, rows, cols), np.float32)
+    r[:a.shape[1], :a.shape[2]], gg[:a.shape[1], :a.shape[2]], b[:a.shape[1], :a.shape[2]] = a
+    s = r + gg + b
+    exg = np.where(s > 0, (2 * gg - r - b) / np.maximum(s, 1), 1.0)   # no photo -> treat as green
+    exg = ndi.uniform_filter(exg, 3)
+    roof = (g.chm > 2.5) & (exg < exg_thr)
+    roof = cv2.morphologyEx(roof.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+    roof = cv2.morphologyEx(roof, cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8))
+    n, lab, st, _ = cv2.connectedComponentsWithStats(roof, connectivity=4)
+    keep = np.zeros(n, bool)
+    keep[1:] = st[1:, cv2.CC_STAT_AREA] * cell * cell >= min_area_m2
+    roof = keep[lab]
+    if not roof.any():
+        return 0
+    g.bh = np.where(roof, np.maximum(g.bh, g.chm), g.bh)
+    edge = ndi.binary_dilation(roof, iterations=1)
+    g.chm = np.where(edge, 0, g.chm)
+    return int(roof.sum() * cell * cell)
+
+
 def buildings(g: Grids, cell: float):
     res = []
     for pts, sel in _polys(g.bh > 2.5, 12, cell):

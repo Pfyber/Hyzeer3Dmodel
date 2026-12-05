@@ -8,7 +8,8 @@ import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 const COURSES=[
  {id:'stozice',label:'Stožice · Ljubljana',dir:'courses/stozice/'},
- {id:'vogel',label:'Vogel · Julian Alps',dir:'courses/vogel/',butterflies:true}];
+ {id:'vogel',label:'Vogel · Julian Alps',dir:'courses/vogel/',butterflies:true},
+ {id:'cottonwood',label:'Cottonwood · USA',dir:'courses/cottonwood/'}];
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -26,7 +27,7 @@ const loadImg=src=>new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.o
 
 (async()=>{
 let D,img;
-try{[D,img]=await Promise.all([fetch(CUR.dir+'data.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}),loadImg(CUR.dir+'ortho.jpg')])}
+try{[D,img]=await Promise.all([fetch(CUR.dir+'data.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}),CUR.ortho===false?null:loadImg(CUR.dir+'ortho.jpg')])}
 catch(e){$('loading').textContent='Could not load course data.';throw e}
 if(D.meta&&D.meta.ortho===false)img=null;
 const T=D.terrain,C=D.course,TW=(T.w-1)*T.step,TH=(T.h-1)*T.step;
@@ -116,17 +117,23 @@ function paintPhoto(img,K){const w=img.width,h=img.height,cv=document.createElem
   for(let i=0;i<SM;i++){const x=sm[i*3]-cen[k*3],y=sm[i*3+1]-cen[k*3+1],z=sm[i*3+2]-cen[k*3+2],q=x*x+y*y+z*z;if(q<dd[i])dd[i]=q;if(dd[i]>bv){bv=dd[i];bi=i}}last=bi}
  for(let it=0;it<12;it++){const acc=new Float64Array(K*4);for(let i=0;i<SM;i++){const k=near(sm[i*3],sm[i*3+1],sm[i*3+2]);acc[k*4]+=sm[i*3];acc[k*4+1]+=sm[i*3+1];acc[k*4+2]+=sm[i*3+2];acc[k*4+3]++}
   for(let k=0;k<K;k++)if(acc[k*4+3])for(let j=0;j<3;j++)cen[k*3+j]=acc[k*4+j]/acc[k*4+3]}
- const lab=new Uint8Array(n);for(let i=0;i<n;i++)lab[i]=near(d[i*4],d[i*4+1],d[i*4+2]);
- const out=new Uint8Array(n),cnt=new Uint8Array(K);
+ // pavement: grey (unsaturated, mid-light) pixels get their own fixed colour so roads don't melt into dirt
+ // (threshold relative to the photo's median saturation: some photos are washed out overall)
+ const satL=(r,g,b)=>{const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/510;return[(mx-mn)/255/Math.max(1e-3,1-Math.abs(2*l-1)),l]};
+ const sats=Array.from({length:SM},(_,i)=>satL(sm[i*3],sm[i*3+1],sm[i*3+2])[0]).sort((a,b)=>a-b),pS=Math.min(.085,.4*sats[SM>>1]);
+ const paved=(r,g,b)=>{const[q,l]=satL(r,g,b);return l>.3&&l<.64&&q<pS};
+ const lab=new Uint8Array(n);for(let i=0;i<n;i++){const r=d[i*4],g=d[i*4+1],b=d[i*4+2];lab[i]=paved(r,g,b)?K:near(r,g,b)}
+ const out=new Uint8Array(n),cnt=new Uint8Array(K+1);
  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(x===0||y===0||x===w-1||y===h-1){out[i]=lab[i];continue}cnt.fill(0);let bk=lab[i],bc=0;
   for(let oy=-w;oy<=w;oy+=w)for(let ox=-1;ox<=1;ox++){const k=lab[i+oy+ox];if(++cnt[k]>bc){bc=cnt[k];bk=k}}out[i]=cnt[lab[i]]===bc?lab[i]:bk}
  // shadows in aerial photos come out blue/near-black: repaint them as a darker shade of the most common green
- const count=new Uint32Array(K);for(let i=0;i<n;i++)count[out[i]]++;
+ const count=new Uint32Array(K+1);for(let i=0;i<n;i++)count[out[i]]++;
  const cols=Array.from({length:K},(_,k)=>new THREE.Color(cen[k*3]/255,cen[k*3+1]/255,cen[k*3+2]/255)),H=cols.map(c=>c.getHSL({}));
  let green=-1;H.forEach((q,k)=>{if(q.h>.14&&q.h<.42&&q.l>.2&&(green<0||count[k]>count[green]))green=k});
  const pal=[],hsl={};for(let k=0;k<K;k++){const col=cols[k],q=H[k],shade=(q.h>.47&&q.h<.8&&q.s>.08)||q.l<.16;
   if(shade&&green>=0){const g=H[green];col.setHSL(g.h,Math.min(1,g.s*1.05),Math.max(.16,Math.min(g.l*.78,q.l*1.45)))}
   else if(q.l>.3)col.offsetHSL(0,.08,.02);else col.setHSL(q.h,q.s*.6,q.l);pal.push(Math.round(col.r*255),Math.round(col.g*255),Math.round(col.b*255))}
+ pal.push(150,150,146);
  for(let i=0;i<n;i++){const k=out[i]*3;d[i*4]=pal[k];d[i*4+1]=pal[k+1];d[i*4+2]=pal[k+2];d[i*4+3]=255}
  c2.putImageData(id,0,0);return cv}
 let terrainMat;

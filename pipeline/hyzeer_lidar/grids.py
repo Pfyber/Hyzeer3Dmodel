@@ -32,6 +32,7 @@ class Grids:
     ground_coverage: float        # share of cells that had real ground data (0..1)
     warnings: list[str] = field(default_factory=list)
     stats: dict = field(default_factory=dict)
+    veg_from_unclassified: bool = False   # chm includes every non-ground object (buildings too)
 
 
 def _bin(frame: Frame, x, z):
@@ -119,6 +120,7 @@ def rasterize(frame: Frame, pointclouds, dtm_points=(), dtm_raster=None) -> Grid
     bh = above(bld)
     has_veg_classes = sum(class_counts.get(c, 0) for c in (3, 4, 5)) > 0
     has_bld_classes = class_counts.get(6, 0) > 0
+    unclassified_veg = False
     if not has_veg_classes:
         if any_rgbnir:
             warnings.append("No vegetation classes: trees detected from near-infrared (NDVI) instead.")
@@ -129,13 +131,14 @@ def rasterize(frame: Frame, pointclouds, dtm_points=(), dtm_raster=None) -> Grid
             chm = above(np.maximum(nong, veg))
             if has_bld_classes:
                 chm[bh > 1] = 0
+            unclassified_veg = not has_bld_classes
     water = (wat > 0).reshape(shape)
     wl = float(np.median(np.concatenate(water_h))) if water_h and sum(len(w) for w in water_h) > 50 else None
     bz = np.where(brg > NEG / 2, brg, np.nan).reshape(shape)
     stats = {"class_counts": dict(sorted(class_counts.items())), "ground_coverage": round(coverage, 3),
              "ground_min": round(float(ground.min()), 2), "ground_max": round(float(ground.max()), 2),
              "chm_max": round(float(chm.max()), 1)}
-    return Grids(ground, chm, bh, water, bz, wl, coverage, warnings, stats)
+    return Grids(ground, chm, bh, water, bz, wl, coverage, warnings, stats, unclassified_veg)
 
 
 def _fill_nearest(a: np.ndarray) -> np.ndarray:

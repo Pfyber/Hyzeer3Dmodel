@@ -13,7 +13,7 @@ from rasterio.enums import Resampling
 from . import __version__
 from .course import load_course
 from .features import (TreeParams, bridges, buildings, classify_trees, detect_bushes, detect_trees,
-                       sample_colours, water)
+                       sample_colours, split_roofs_by_colour, water)
 from .frame import frame_for_points
 from .grids import rasterize
 from .sources import Z_UNITS, open_point_source, reproject_rasters
@@ -45,9 +45,13 @@ def build(course_path, out_dir, pointclouds=(), dtm=(), ortho=(), crs=None, z_un
         raise ValueError("Give at least one point cloud (--pointcloud) or DTM (--dtm).")
 
     g = rasterize(frame, pcs, dtm_pts, dtm_grid)
+    rgb = reproject_rasters(ortho, frame, ortho_res, 3, np.uint8, crs, Resampling.average) if ortho else None
+    if rgb is not None and g.veg_from_unclassified:
+        area = split_roofs_by_colour(g, rgb, ortho_res, cell)
+        if area:
+            g.warnings.append(f"Buildings told apart from trees by photo colour ({area} m² of roofs).")
     trees = classify_trees(detect_trees(g, cell, tree_params), g.chm, cell)
     bushes = detect_bushes(g, cell, tree_params)
-    rgb = reproject_rasters(ortho, frame, ortho_res, 3, np.uint8, crs, Resampling.average) if ortho else None
     if rgb is not None:
         sample_colours(trees, rgb, ortho_res, lambda t: t[3] * .5)
         sample_colours(bushes, rgb, ortho_res)
